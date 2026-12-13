@@ -1,0 +1,37 @@
+[
+  {
+    "id": "deluxe-urban",
+    "category": "room",
+    "name": "Deluxe Urban Room",
+    "price": "$280 / night",
+    "status": "Available"
+  },
+  {
+    "id": "corner-suite",
+    "category": "room",
+    "name": "Corner Suite",
+    "price": "$450 / night",
+    "status": "Available"
+  },
+  {
+    "id": "penthouse",
+    "category": "room",
+    "name": "Penthouse Sanctuary",
+    "price": "$850 / night",
+    "status": "Available"
+  },
+  {
+    "id": "weekend-romance",
+    "category": "package",
+    "name": "Weekend Romance",
+    "price": "Complimentary",
+    "status": "With 3+ Nights Stay"
+  },
+  {
+    "id": "gastronomic-getaway",
+    "category": "package",
+    "name": "Gastronomic Getaway",
+    "price": "$120 / guest",
+    "status": "Top Rated"
+  }
+]
