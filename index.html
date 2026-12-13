@@ -1226,5 +1226,67 @@
             animatedObserver.observe(card);
         });
     </script>
+    <script>
+  async function syncVelouraPrices() {
+    const res = await fetch(`./data.json?t=${Date.now()}`);
+    if (!res.ok) return;
+    const rows = await res.json();
+    const byId = Object.fromEntries(rows.map((r) => [r.id.trim(), r]));
+
+    // 1. Update room & package cards by matching each <h3> title
+    document.querySelectorAll("h3").forEach((h3) => {
+      const title = h3.textContent.trim();
+      const row = rows.find((r) => r.name.trim() === title);
+      if (!row || !h3.parentElement) return;
+
+      const card = h3.parentElement;
+      const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = walker.nextNode())) {
+        const txt = node.textContent.trim();
+        if (txt.includes("$") || txt === "Complimentary") {
+          node.textContent = row.price;
+        } else if (
+          ["Available", "Booked", "Sold Out", "Limited", "With 3+ Nights Stay", "Top Rated"].includes(txt)
+        ) {
+          node.textContent = row.status;
+        }
+      }
+    });
+
+    // 2. Update the Select Room Type dropdown & Live Status Check
+    const roomIds = ["deluxe-urban", "corner-suite", "penthouse"];
+    const select = Array.from(document.querySelectorAll("select")).find((s) =>
+      s.textContent.includes("Deluxe Urban Room")
+    );
+    if (!select) return;
+
+    const options = Array.from(select.querySelectorAll("option"));
+    roomIds.forEach((id, idx) => {
+      const item = byId[id];
+      if (!item || !options[idx]) return;
+      const compactPrice = item.price.replace(" / ", "/");
+      options[idx].textContent = `${item.name} (${compactPrice})`;
+      options[idx].dataset.livePrice = compactPrice;
+      options[idx].dataset.liveStatus = item.status;
+    });
+
+    const updateLiveStatus = () => {
+      const selected = select.options[select.selectedIndex];
+      if (!selected || !selected.dataset.livePrice) return;
+      const statusEl = Array.from(document.querySelectorAll("p, div, span")).find(
+        (el) => el.children.length === 0 && el.textContent.includes("Price:")
+      );
+      if (statusEl) {
+        statusEl.textContent = `Price: ${selected.dataset.livePrice} ${selected.dataset.liveStatus}`;
+      }
+    };
+
+    select.addEventListener("change", updateLiveStatus);
+    updateLiveStatus();
+  }
+
+  syncVelouraPrices();
+</script>
 </body>
 </html>
