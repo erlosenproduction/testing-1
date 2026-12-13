@@ -1288,5 +1288,35 @@
 
   syncVelouraPrices();
 </script>
+    <script>
+  async function syncVelouraPrices() {
+    const res = await fetch(`./data.json?t=${Date.now()}`);
+    if (!res.ok) return;
+    const rows = await res.json();
+    const byId = Object.fromEntries(rows.map((r) => [r.id.trim(), r]));
+
+    document.querySelectorAll("h3").forEach((h3) => {
+      const title = h3.textContent.trim();
+      const row = rows.find((r) => r.name.trim() === title);
+      if (!row || !h3.parentElement) return;
+
+      const card = h3.parentElement;
+      const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = walker.nextNode())) {
+        const txt = node.textContent.trim();
+        if (txt.includes("$") || txt === "Complimentary") {
+          node.textContent = row.price;
+        } else if (
+          ["Available", "Booked", "Sold Out", "Limited", "With 3+ Nights Stay", "Top Rated"].includes(txt)
+        ) {
+          node.textContent = row.status;
+        }
+      }
+    });
+  }
+
+  syncVelouraPrices();
+</script>
 </body>
 </html>
